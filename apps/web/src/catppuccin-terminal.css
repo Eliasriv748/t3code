@@ -1,0 +1,120 @@
+/* ─── Catppuccin Terminal Override ────────────────────────────────────────
+   Loaded after index.css via a single @import at its bottom.
+   This file is never modified by upstream — it is conflict-free.
+
+   After any `git pull` that touches index.css:
+     Run:  bash scripts/apply-theme.sh
+   Or manually re-add the last line of index.css:
+     @import "./catppuccin-terminal.css";
+──────────────────────────────────────────────────────────────────────────── */
+
+/* ── 1. Light mode — Catppuccin Latte ──────────────────────────────────── */
+/* :root specificity (0,0,1) wins over upstream :root by source order.      */
+:root {
+  --radius: 0px;
+  --font-sans: "JetBrains Mono", monospace;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --background:             #eff1f5;
+  --app-chrome-background:  #e6e9ef;
+  --card:                   #ccd0da;
+  --popover:                #ccd0da;
+  --muted:                  #bcc0cc;
+  --accent:                 #bcc0cc;
+  --secondary:              #acb0be;
+  --input:                  #8c8fa1;
+  --border:                 #9ca0b0;
+
+  --foreground:             #4c4f69;
+  --card-foreground:        #4c4f69;
+  --popover-foreground:     #4c4f69;
+  --muted-foreground:       #7c7f93;
+  --secondary-foreground:   #4c4f69;
+  --accent-foreground:      #4c4f69;
+
+  --primary:                #1e66f5;
+  --primary-foreground:     #eff1f5;
+  --ring:                   #1e66f5;
+
+  --info:                   #1e66f5;
+  --info-foreground:        #1e3a8a;
+  --success:                #40a02b;
+  --success-foreground:     #166634;
+  --warning:                #df8e1d;
+  --warning-foreground:     #92400e;
+  --destructive:            #d20f39;
+  --destructive-foreground: #9f1239;
+}
+
+/* ── 2. Dark mode — Catppuccin Macchiato ───────────────────────────────── */
+/* Matches Tailwind's @variant dark expansion at (0,1,1); wins by source    */
+/* order since this file is imported after index.css.                        */
+:root:is(.dark, .dark *) {
+  --background:             #24273a;
+  --app-chrome-background:  #1e2030;
+  --card:                   #363a4f;
+  --popover:                #363a4f;
+  --muted:                  #494d64;
+  --accent:                 #494d64;
+  --secondary:              #5b6078;
+  --input:                  #8087a2;
+  --border:                 #6e738d;
+
+  --foreground:             #cad3f5;
+  --card-foreground:        #cad3f5;
+  --popover-foreground:     #cad3f5;
+  --muted-foreground:       #939ab7;
+  --secondary-foreground:   #cad3f5;
+  --accent-foreground:      #cad3f5;
+
+  --primary:                #8aadf4;
+  --primary-foreground:     #1e2030;
+  --ring:                   #8aadf4;
+
+  --info:                   #8aadf4;
+  --info-foreground:        #8aadf4;
+  --success:                #a6da95;
+  --success-foreground:     #a6da95;
+  --warning:                #eed49f;
+  --warning-foreground:     #eed49f;
+  --destructive:            #ed8796;
+  --destructive-foreground: #ed8796;
+}
+
+/* ── 3. Font ───────────────────────────────────────────────────────────── */
+body {
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* ── 4. Scanline texture — replaces the noise SVG on body::after ────────── */
+body::after {
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 1px,
+    rgba(0, 0, 0, 0.04) 1px,
+    rgba(0, 0, 0, 0.04) 2px
+  );
+  background-size: 100% 2px;
+  background-repeat: repeat;
+  opacity: 1;
+}
+
+/* ── 5. Scrollbars ─────────────────────────────────────────────────────── */
+::-webkit-scrollbar-thumb {
+  background: #bcc0cc;
+  border-radius: 0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #acb0be;
+}
+
+:root:is(.dark, .dark *) ::-webkit-scrollbar-thumb {
+  background: #494d64;
+  border-radius: 0;
+}
+
+:root:is(.dark, .dark *) ::-webkit-scrollbar-thumb:hover {
+  background: #5b6078;
+}

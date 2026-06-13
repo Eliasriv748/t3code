@@ -14,6 +14,7 @@ import { useThreadSelectionStore } from "../threadSelectionStore";
 import { resolveSidebarNewThreadEnvMode } from "~/components/Sidebar.logic";
 import { useSettings } from "~/hooks/useSettings";
 import { useServerKeybindings } from "~/rpc/serverState";
+import { StatusBar } from "../components/StatusBar";
 
 function ChatRouteGlobalShortcuts() {
   const clearSelection = useThreadSelectionStore((state) => state.clearSelection);
@@ -102,6 +103,7 @@ function ChatRouteLayout() {
     <>
       <ChatRouteGlobalShortcuts />
       <Outlet />
+      <StatusBar />
     </>
   );
 }
