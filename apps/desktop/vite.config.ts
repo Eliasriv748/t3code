@@ -45,6 +45,7 @@ export default defineConfig({
       clean: true,
       deps: {
         alwaysBundle: (id) => id.startsWith("@t3tools/"),
+        neverBundle: ["electron"],
       },
       ...(shouldLaunchElectronAfterPack ? { onSuccess: "node scripts/dev-electron.mjs" } : {}),
     },
@@ -55,6 +56,9 @@ export default defineConfig({
       outExtensions: () => ({ js: ".cjs" }),
       define: publicConfigDefine,
       entry: ["src/preload.ts"],
+      deps: {
+        neverBundle: ["electron"],
+      },
     },
   ],
 });
