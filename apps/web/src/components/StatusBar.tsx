@@ -1,4 +1,6 @@
 import { useParams } from "@tanstack/react-router";
+import { useMemo } from "react";
+import { useShallow } from "zustand/react/shallow";
 import type { OrchestrationThreadActivity } from "@t3tools/contracts";
 
 import {
@@ -27,6 +29,13 @@ const MODEL_RATES: Record<string, ModelRates> = {
 
 const DEFAULT_RATES: ModelRates = { input: 15, output: 75, cache: 1.5 };
 
+// Stable empty references for the selector's fallback branches. Returning a
+// fresh `[]` / `{}` from the selector would defeat useShallow (new reference
+// every call), making zustand's getSnapshot uncached and re-triggering the
+// React #185 infinite update loop whenever a thread has no activity yet.
+const EMPTY_ACTIVITY_IDS: string[] = [];
+const EMPTY_ACTIVITY_MAP: Record<string, OrchestrationThreadActivity> = {};
+
 export function estimateCost(snapshot: ContextWindowSnapshot, modelId: string | null): number {
   const rates = modelId !== null && modelId in MODEL_RATES ? MODEL_RATES[modelId]! : DEFAULT_RATES;
   return (
@@ -52,17 +61,30 @@ export function StatusBar() {
 
   const threadRef = routeTarget?.kind === "server" ? routeTarget.threadRef : null;
 
-  const snapshot = useStore((state): ContextWindowSnapshot | null => {
-    if (!threadRef) return null;
-    const envState = state.environmentStateById[threadRef.environmentId];
-    if (!envState) return null;
-    const activityIds = envState.activityIdsByThreadId[threadRef.threadId] ?? [];
-    const activityMap = envState.activityByThreadId[threadRef.threadId] ?? {};
-    const activities = activityIds
-      .map((id) => activityMap[id])
+  // Select stable references from the store (the id list + activity map).
+  // Deriving the snapshot object inside the selector would return a fresh
+  // object on every store read, which makes zustand's useSyncExternalStore
+  // think the value changed every render and triggers an infinite update
+  // loop (React error #185 "Maximum update depth exceeded").
+  const activitySources = useStore(
+    useShallow((state) => {
+      if (!threadRef) return null;
+      const envState = state.environmentStateById[threadRef.environmentId];
+      if (!envState) return null;
+      return {
+        activityIds: envState.activityIdsByThreadId[threadRef.threadId] ?? EMPTY_ACTIVITY_IDS,
+        activityMap: envState.activityByThreadId[threadRef.threadId] ?? EMPTY_ACTIVITY_MAP,
+      };
+    }),
+  );
+
+  const snapshot = useMemo<ContextWindowSnapshot | null>(() => {
+    if (!activitySources) return null;
+    const activities = activitySources.activityIds
+      .map((id) => activitySources.activityMap[id])
       .filter((a): a is OrchestrationThreadActivity => a !== undefined);
     return deriveLatestContextWindowSnapshot(activities);
-  });
+  }, [activitySources]);
 
   if (!snapshot) return null;
 
